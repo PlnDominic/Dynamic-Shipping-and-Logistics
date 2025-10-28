@@ -5,7 +5,12 @@ The database has conflicting RPC function overloads causing:
 "Could not choose the best candidate function" error
 
 ## Solution
-Run this SQL in your Supabase SQL Editor:
+**URGENT**: You MUST run this SQL in your Supabase SQL Editor NOW to fix the tracking update errors.
+
+## Quick Fix (Use this file)
+The easiest way is to use the `apply-migration-directly.sql` file which includes the fix AND a test query.
+
+OR follow the steps below:
 
 ### Step 1: Open Supabase Dashboard
 1. Go to https://supabase.com/dashboard

@@ -22,11 +22,11 @@ import { Badge } from "@/components/ui/badge"
 
 export function DashboardNavbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const { user, signOut } = useSupabaseAuth()
+  const { user, logout } = useSupabaseAuth()
   const router = useRouter()
 
   const handleSignOut = async () => {
-    await signOut()
+    await logout()
     router.push("/")
   }
 
@@ -43,51 +43,61 @@ export function DashboardNavbar() {
     : "U"
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur-lg px-4 md:px-6 lg:px-10">
+    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur-md px-4 md:px-6 lg:px-10 shadow-sm">
       <div className="flex h-16 items-center justify-between mx-auto max-w-7xl">
-        <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold text-foreground relative group">
-          <div className="absolute -inset-2 rounded-lg bg-primary/10 opacity-0 group-hover:opacity-100 transition-all duration-300 blur-md"></div>
-          <div className="relative flex items-center gap-2">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-lg bg-primary/20 blur-sm transform group-hover:scale-110 transition-transform duration-300"></div>
-              <Package2 className="relative h-7 w-7 text-primary transform group-hover:scale-110 transition-transform duration-300" />
-            </div>
-            <span className="hidden sm:inline-block relative">
-              <span className="bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Dynamic</span> Shipping and Logistics
-            </span>
-            <span className="inline-block sm:hidden relative">
-              <span className="bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Dynamic Shipping and Logistics</span>
-            </span>
+        <Link href="/dashboard" className="flex items-center gap-2 font-bold text-foreground relative group">
+          <div className="bg-primary/10 rounded-lg p-1.5 flex items-center justify-center transition-colors duration-200 group-hover:bg-primary/15">
+            <Package2 className="h-5 w-5 text-primary" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-lg leading-tight">Dynamic</span>
+            <span className="text-xs text-muted-foreground leading-tight">Shipping and Logistics</span>
           </div>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-4 md:flex">
-          <Link href="/dashboard" className="relative px-3 py-2 text-sm font-medium text-foreground group">
-            <span className="absolute inset-0 w-full h-full bg-primary/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-            <span className="relative z-10">Dashboard</span>
-            <span className="absolute bottom-1 left-1/2 w-5 h-0.5 bg-primary transform -translate-x-1/2 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+        <nav className="hidden items-center md:flex space-x-1">
+          <Link 
+            href="/dashboard" 
+            className="px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+          >
+            Dashboard
           </Link>
-          <Link href="/book-shipment" className="relative px-3 py-2 text-sm font-medium text-foreground group">
-            <span className="absolute inset-0 w-full h-full bg-primary/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-            <span className="relative z-10">Book Shipment</span>
-            <span className="absolute bottom-1 left-1/2 w-5 h-0.5 bg-primary transform -translate-x-1/2 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+          <Link 
+            href="/book-shipment" 
+            className="px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+          >
+            Book Shipment
           </Link>
-          <Link href="/track-shipment" className="relative px-3 py-2 text-sm font-medium text-foreground group">
-            <span className="absolute inset-0 w-full h-full bg-primary/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-            <span className="relative z-10">Track</span>
-            <span className="absolute bottom-1 left-1/2 w-5 h-0.5 bg-primary transform -translate-x-1/2 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+          <Link 
+            href="/active-shipments" 
+            className="px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+          >
+            Active Shipments
           </Link>
-          <Link href="/shipment-history" className="relative px-3 py-2 text-sm font-medium text-foreground group">
-            <span className="absolute inset-0 w-full h-full bg-primary/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-            <span className="relative z-10">History</span>
-            <span className="absolute bottom-1 left-1/2 w-5 h-0.5 bg-primary transform -translate-x-1/2 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
+          <Link 
+            href="/track-shipment" 
+            className="px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+          >
+            Track
+          </Link>
+          <Link 
+            href="/shipment-history" 
+            className="px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+          >
+            History
+          </Link>
+          <Link 
+            href="/document-demo" 
+            className="px-3 py-2 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+          >
+            Documents
           </Link>
           
-          <div className="ml-2 h-6 w-px bg-border/50"></div>
+          <div className="mx-2 h-6 w-px bg-border/50"></div>
           
-          <div className="flex items-center gap-2 ml-2">
-            <Button variant="ghost" size="icon" className="relative">
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted transition-colors">
               <Bell className="h-5 w-5" />
               <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">2</Badge>
             </Button>
@@ -95,7 +105,7 @@ export function DashboardNavbar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                  <Avatar className="h-8 w-8">
+                  <Avatar className="h-8 w-8 border border-border">
                     <AvatarImage src={user?.user_metadata?.avatar_url || ""} alt={user?.user_metadata?.first_name || "User"} />
                     <AvatarFallback>{userInitials}</AvatarFallback>
                   </Avatar>
@@ -104,16 +114,16 @@ export function DashboardNavbar() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>My Account</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push("/profile")}>
+                <DropdownMenuItem onClick={() => router.push("/profile")} className="cursor-pointer">
                   <User className="mr-2 h-4 w-4" />
                   <span>Profile</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push("/settings")}>
+                <DropdownMenuItem onClick={() => router.push("/settings")} className="cursor-pointer">
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Settings</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut}>
+                <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
                 </DropdownMenuItem>
@@ -126,7 +136,7 @@ export function DashboardNavbar() {
 
         {/* Mobile Navigation */}
         <div className="flex items-center gap-2 md:hidden">
-          <Button variant="ghost" size="icon" className="relative">
+          <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted transition-colors">
             <Bell className="h-5 w-5" />
             <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">2</Badge>
           </Button>
@@ -134,7 +144,7 @@ export function DashboardNavbar() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                <Avatar className="h-8 w-8">
+                <Avatar className="h-8 w-8 border border-border">
                   <AvatarImage src={user?.user_metadata?.avatar_url || ""} alt={user?.user_metadata?.first_name || "User"} />
                   <AvatarFallback>{userInitials}</AvatarFallback>
                 </Avatar>
@@ -143,16 +153,16 @@ export function DashboardNavbar() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push("/profile")}>
+              <DropdownMenuItem onClick={() => router.push("/profile")} className="cursor-pointer">
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/settings")}>
+              <DropdownMenuItem onClick={() => router.push("/settings")} className="cursor-pointer">
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Settings</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleSignOut}>
+              <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Log out</span>
               </DropdownMenuItem>
@@ -163,73 +173,85 @@ export function DashboardNavbar() {
           
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Menu" className="text-foreground relative group">
-                <span className="absolute inset-0 rounded-full bg-primary/10 opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-                <Menu className="relative h-5 w-5" />
+              <Button variant="ghost" size="icon" aria-label="Menu" className="text-foreground">
+                <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[280px] sm:w-[320px] bg-background/95 border-border backdrop-blur-lg">
-              <div className="flex justify-between items-center mb-8">
-                <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold text-foreground">
-                  <div className="relative">
-                    <div className="absolute inset-0 rounded-lg bg-primary/20 blur-sm"></div>
-                    <Package2 className="relative h-6 w-6 text-primary" />
+            <SheetContent side="right" className="w-[280px] sm:w-[320px]">
+              <div className="flex justify-between items-center mb-6">
+                <Link href="/dashboard" className="flex items-center gap-2">
+                  <div className="bg-primary/10 rounded-lg p-1.5 flex items-center justify-center">
+                    <Package2 className="h-5 w-5 text-primary" />
                   </div>
-                  <span>
-                    <span className="bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Dynamic</span>
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-lg leading-tight font-bold">Dynamic</span>
+                    <span className="text-xs text-muted-foreground leading-tight">Shipping and Logistics</span>
+                  </div>
                 </Link>
-                <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(false)} className="text-foreground relative group">
-                  <span className="absolute inset-0 rounded-full bg-primary/10 opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-                  <X className="relative h-5 w-5" />
+                <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(false)}>
+                  <X className="h-5 w-5" />
                 </Button>
               </div>
-              <nav className="flex flex-col gap-1">
+              <nav className="flex flex-col gap-0.5">
                 <Link
                   href="/dashboard"
-                  className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Dashboard
                 </Link>
                 <Link
                   href="/book-shipment"
-                  className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Book Shipment
                 </Link>
                 <Link
+                  href="/active-shipments"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Active Shipments
+                </Link>
+                <Link
                   href="/track-shipment"
-                  className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Track Shipment
                 </Link>
                 <Link
                   href="/shipment-history"
-                  className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Shipment History
                 </Link>
                 <Link
+                  href="/document-demo"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Document Viewer
+                </Link>
+                <Link
                   href="/profile"
-                  className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Profile
                 </Link>
                 <Link
                   href="/settings"
-                  className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Settings
                 </Link>
-                <div className="h-px bg-border/50 my-2"></div>
+                <div className="h-px bg-border my-2"></div>
                 <button
-                  className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300 text-left"
+                  className="px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted rounded-md transition-colors text-left"
                   onClick={() => {
                     setIsMobileMenuOpen(false)
                     handleSignOut()

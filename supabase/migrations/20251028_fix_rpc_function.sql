@@ -57,13 +57,23 @@ BEGIN
   END IF;
 
   -- Update the shipment record
-  UPDATE public.shipments
-  SET
-    status = p_status,
-    current_location = p_current_location,
-    estimated_delivery = COALESCE(v_estimated_delivery, estimated_delivery),
-    updated_at = now()
-  WHERE id = v_shipment_id;
+  -- Only update estimated_delivery if a new value was provided
+  IF v_estimated_delivery IS NOT NULL THEN
+    UPDATE public.shipments
+    SET
+      status = p_status,
+      current_location = p_current_location,
+      estimated_delivery = v_estimated_delivery,
+      updated_at = now()
+    WHERE id = v_shipment_id;
+  ELSE
+    UPDATE public.shipments
+    SET
+      status = p_status,
+      current_location = p_current_location,
+      updated_at = now()
+    WHERE id = v_shipment_id;
+  END IF;
 
   IF NOT FOUND THEN
     RETURN jsonb_build_object(

@@ -41,7 +41,7 @@ import { useAuth } from "@/lib/auth"
 export default function Dashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const { session, logout } = useAuth()
-  const userName = session?.user?.name || "User"
+  const userName = session?.user?.user_metadata?.first_name || "User"
 
   const handleLogout = async () => {
     await logout()
@@ -207,9 +207,11 @@ export default function Dashboard() {
             <div className="absolute inset-0 z-20 flex flex-col justify-center px-6 md:px-10">
                 <h1 className="text-2xl font-bold text-background dark:text-foreground md:text-3xl">Welcome, {userName}!</h1>
                 <p className="mt-2 text-base text-background dark:text-foreground md:text-lg">Manage your shipments with ease.</p>
-                <Button className="mt-4 self-start bg-background text-primary hover:bg-background/90 md:self-auto md:absolute md:right-10 md:top-1/2 md:-translate-y-1/2">
-                Book a Shipment
-              </Button>
+                <div className="mt-4 flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-4">
+                  <Button className="self-start bg-background text-primary hover:bg-background/90" asChild>
+                    <Link href="/book-shipment">Book a Shipment</Link>
+                  </Button>
+                </div>
             </div>
           </div>
 

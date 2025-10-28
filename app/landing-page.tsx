@@ -13,14 +13,15 @@ import {
   Menu,
   Package2,
   Truck,
-  Twitter,
   ArrowRight,
   Star,
   Shield,
   Clock,
   Globe,
   X,
+  Instagram,
 } from "lucide-react"
+import TikTok from "../app/components/TikTokIcon"
 
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
@@ -28,6 +29,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 export default function LandingPage() {
   const [activeTestimonial, setActiveTestimonial] = useState(0)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [slideIndex, setSlideIndex] = useState(0);
+  const sliderImages = ["/Alpha.jpg", "/hero1.jpg", "/free.jpg"];
 
   const testimonials = [
     {
@@ -100,6 +103,13 @@ export default function LandingPage() {
     return () => clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % sliderImages.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <div className="flex min-h-screen flex-col">
       {/* Header */}
@@ -139,7 +149,7 @@ export default function LandingPage() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[250px] sm:w-[300px] bg-black/95 border-white/10">
               <div className="flex justify-between items-center mb-8">
-                <Link href="/" className="flex items-center gap-2 text-xl font-bold text-white">
+                <Link href="/" className="flex items-center gap-2 text-md font-bold text-white">
                   <Package2 className="h-6 w-6 text-[#003087]" />
                   <span>Dynamic</span>
                 </Link>
@@ -237,27 +247,18 @@ export default function LandingPage() {
                         <svg
                           className="h-5 w-5"
                           viewBox="0 0 24 24"
-                          fill="currentColor"
+                          fill="none"
                           xmlns="http://www.w3.org/2000/svg"
                         >
                           <path
-                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                            fill="#4285F4"
-                          />
-                          <path
-                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                            fill="#34A853"
-                          />
-                          <path
-                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                            fill="#FBBC05"
-                          />
-                          <path
-                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                            fill="#EA4335"
+                            d="M12 15.5H7.5C6.10444 15.5 5.40665 15.5 4.83886 15.6722C3.56045 16.06 2.56004 17.0605 2.17224 18.3389C2 18.9067 2 19.6044 2 21M19 21V15M16 18H22M14.5 7.5C14.5 9.98528 12.4853 12 10 12C7.51472 12 5.5 9.98528 5.5 7.5C5.5 5.01472 7.51472 3 10 3C12.4853 3 14.5 5.01472 14.5 7.5Z"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           />
                         </svg>
-                        <span className="font-medium">Sign In with Google</span>
+                        <span className="font-medium">Sign In</span>
                       </div>
                     </Button>
                   </Link>
@@ -296,10 +297,10 @@ export default function LandingPage() {
                   <div className="overflow-hidden rounded-xl bg-gradient-to-br from-black to-[#001a4d]">
                     <div className="relative aspect-[4/3] w-full">
                       <Image
-                        src="/hero1.jpg" 
+                        src={sliderImages[slideIndex]}
                         alt="Shipping logistics visualization"
                         fill
-                        className="object-cover"
+                        className="object-cover transition-opacity duration-500"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
 
@@ -659,21 +660,28 @@ export default function LandingPage() {
               </p>
               <div className="flex gap-4">
                 <Link
-                  href="#"
+                  href="https://www.facebook.com/share/15MjELPYGt/"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white hover:bg-[#003087] transition-colors duration-200"
                 >
                   <Facebook className="h-5 w-5" />
                   <span className="sr-only">Facebook</span>
                 </Link>
                 <Link
-                  href="#"
+                  href="https://www.tiktok.com/@dynamic.shipping?_r=1&_d=e2idhab3g2d1j3&sec_uid=MS4wLjABAAAAO8Eot5PUYyPFJDFHSoSzXVal6CQzs99rF3su6bJZhNnqFbUmNeNCOfce4Iyam-FL&share_author_id=7460540350802412550&sharer_language=en&source=h5_m&u_code=eia0m4265df4eb&timestamp=1746282234&user_id=7460540350802412550&sec_user_id=MS4wLjABAAAAO8Eot5PUYyPFJDFHSoSzXVal6CQzs99rF3su6bJZhNnqFbUmNeNCOfce4Iyam-FL&utm_source=whatsapp&utm_campaign=client_share&utm_medium=android&share_iid=7499155098213697286&share_link_id=f3771b9e-a142-4653-91c5-84d4336f6844&share_app_id=1233&ugbiz_name=ACCOUNT&ug_btm=b8727%2Cb0229&social_share_type=5&enable_checksum=1"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white hover:bg-[#003087] transition-colors duration-200"
                 >
-                  <Twitter className="h-5 w-5" />
-                  <span className="sr-only">Twitter</span>
+                  <TikTok className="h-5 w-5" />
+                  <span className="sr-only">TikTok</span>
                 </Link>
                 <Link
-                  href="#"
+                  href="https://www.instagram.com/dynamicshippingandlogistics.gh?igsh=aThzYXc3M3JiaHA0"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white hover:bg-[#003087] transition-colors duration-200"
+                >
+                  <Instagram className="h-5 w-5" />
+                  <span className="sr-only">Instagram</span>
+                </Link>
+                <Link
+                  href="https://www.linkedin.com/in/dynamic-shipping-a86022364?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
                   className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-white hover:bg-[#003087] transition-colors duration-200"
                 >
                   <Linkedin className="h-5 w-5" />
@@ -782,4 +790,3 @@ export default function LandingPage() {
     </div>
   )
 }
-

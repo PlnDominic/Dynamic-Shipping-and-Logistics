@@ -85,8 +85,10 @@ export default function ShipmentHistoryPage() {
         const query = searchQuery.toLowerCase()
         return (
           shipment.tracking_number.toLowerCase().includes(query) ||
-          shipment.origin_address.toLowerCase().includes(query) ||
-          shipment.destination_address.toLowerCase().includes(query)
+          shipment.origin.toLowerCase().includes(query) ||
+          shipment.destination.toLowerCase().includes(query) ||
+          (shipment.sender_name && shipment.sender_name.toLowerCase().includes(query)) ||
+          (shipment.receiver_name && shipment.receiver_name.toLowerCase().includes(query))
         )
       }
       return true
@@ -241,11 +243,11 @@ export default function ShipmentHistoryPage() {
                       <TableRow key={shipment.id}>
                         <TableCell className="font-medium">{shipment.tracking_number}</TableCell>
                         <TableCell>{formatDate(shipment.created_at)}</TableCell>
-                        <TableCell className="max-w-[150px] truncate" title={shipment.origin_address}>
-                          {shipment.origin_address.split(',')[0]}
+                        <TableCell className="max-w-[150px] truncate" title={shipment.origin}>
+                          {shipment.origin || 'N/A'}
                         </TableCell>
-                        <TableCell className="max-w-[150px] truncate" title={shipment.destination_address}>
-                          {shipment.destination_address.split(',')[0]}
+                        <TableCell className="max-w-[150px] truncate" title={shipment.destination}>
+                          {shipment.destination || 'N/A'}
                         </TableCell>
                         <TableCell>
                           <Badge 

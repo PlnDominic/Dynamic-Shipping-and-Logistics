@@ -1,13 +1,13 @@
 'use client'
 
-import { useSession } from "next-auth/react"
+import { useSupabaseAuth } from "@/lib/supabase-auth"
 import { redirect } from "next/navigation"
 import { ReactNode } from "react"
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { status } = useSession()
+  const { isLoading, isAuthenticated } = useSupabaseAuth()
 
-  if (status === "loading") {
+  if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="h-16 w-16 animate-spin rounded-full border-b-2 border-t-2 border-blue-900"></div>
@@ -15,7 +15,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     )
   }
 
-  if (status === "unauthenticated") {
+  if (!isAuthenticated) {
     redirect("/signin")
   }
 

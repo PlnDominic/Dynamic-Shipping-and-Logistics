@@ -14,7 +14,6 @@ import {
   Menu,
   Package2,
   Truck,
-  Twitter,
   ArrowRight,
   Star,
   Shield,
@@ -22,16 +21,22 @@ import {
   Globe,
   X,
 } from "lucide-react"
+import TikTok from "./components/TikTokIcon"
 
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { AnimatedNumber } from "@/components/ui/animated-number"
 import { CountUp } from "@/components/ui/count-up"
+import { useRouter } from "next/navigation"
+import { useSupabaseAuth } from "@/lib/supabase-auth"
 
 export default function HomePage() {
   const [activeTestimonial, setActiveTestimonial] = useState(0)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const { isAuthenticated } = useSupabaseAuth();
+  const [slideIndex, setSlideIndex] = useState(0);
+  const sliderImages = ["/Alpha.jpg", "/hero1.jpg", "/Ocean.jpg", "/Harness.jpg"];
 
   const testimonials = [
     {
@@ -60,33 +65,6 @@ export default function HomePage() {
     },
   ]
 
-  const features = [
-    {
-      icon: <Truck className="h-6 w-6 text-white" />,
-      title: "Fast Shipping",
-      description: "Deliver your packages quickly with our air, sea, and ground options.",
-      color: "from-[#003087] to-[#0055d4]",
-    },
-    {
-      icon: <MapPin className="h-6 w-6 text-white" />,
-      title: "Real-Time Tracking",
-      description: "Track your shipment's journey with live updates and maps.",
-      color: "from-black to-[#333]",
-    },
-    {
-      icon: <Shield className="h-6 w-6 text-white" />,
-      title: "Secure Payments",
-      description: "Pay with confidence using Stripe or PayPal.",
-      color: "from-[#003087] to-[#0055d4]",
-    },
-  ]
-
-  const stats = [
-    { value: 1000, label: "Customers", icon: <Globe className="h-5 w-5" /> },
-    { value: 150, label: "Countries", icon: <Globe className="h-5 w-5" /> },
-    { value: 99.8, label: "% On-time Delivery", icon: <Clock className="h-5 w-5" /> },
-    { value: 24, label: "Hours Support", icon: <CheckCircle2 className="h-5 w-5" /> },
-  ]
 
   const nextTestimonial = () => {
     setActiveTestimonial((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1))
@@ -103,6 +81,13 @@ export default function HomePage() {
     }, 5000)
     return () => clearInterval(interval)
   }, [])
+
+  useEffect(() => {
+    const intervalImg = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % sliderImages.length);
+    }, 5000);
+    return () => clearInterval(intervalImg);
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -132,14 +117,14 @@ export default function HomePage() {
               <span className="relative z-10">Home</span>
               <span className="absolute bottom-1 left-1/2 w-5 h-0.5 bg-primary transform -translate-x-1/2 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
             </Link>
-            <Link href="/features" className="relative px-3 py-2 text-sm font-medium text-foreground group">
+            <Link href="/services" className="relative px-3 py-2 text-sm font-medium text-foreground group">
               <span className="absolute inset-0 w-full h-full bg-primary/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-              <span className="relative z-10">Features</span>
+              <span className="relative z-10">Services</span>
               <span className="absolute bottom-1 left-1/2 w-5 h-0.5 bg-primary transform -translate-x-1/2 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
             </Link>
-            <Link href="/faq" className="relative px-3 py-2 text-sm font-medium text-foreground group">
+            <Link href="/about" className="relative px-3 py-2 text-sm font-medium text-foreground group">
               <span className="absolute inset-0 w-full h-full bg-primary/10 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300"></span>
-              <span className="relative z-10">FAQ</span>
+              <span className="relative z-10">About Us</span>
               <span className="absolute bottom-1 left-1/2 w-5 h-0.5 bg-primary transform -translate-x-1/2 scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></span>
             </Link>
             <Link href="/contact" className="relative px-3 py-2 text-sm font-medium text-foreground group">
@@ -197,18 +182,18 @@ export default function HomePage() {
                     Home
                   </Link>
                   <Link
-                    href="/features"
+                    href="/services"
                     className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    Features
+                    Services
                   </Link>
                   <Link
-                    href="/faq"
+                    href="/about"
                     className="relative px-3 py-2.5 text-sm font-medium text-foreground rounded-lg hover:bg-primary/10 transition-colors duration-300"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    FAQ
+                    About Us
                   </Link>
                   <Link
                     href="/contact"
@@ -261,7 +246,7 @@ export default function HomePage() {
           <div className="container mx-auto px-4 py-16 md:py-24 lg:py-32">
             <div className="relative z-10 grid gap-8 md:grid-cols-2 items-center">
               <div className="flex flex-col space-y-6">
-                <div className="inline-flex items-center rounded-full border border-border bg-background/5 px-3 py-1 text-sm text-foreground backdrop-blur-sm">
+                <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm text-primary backdrop-blur-sm">
                   <span className="mr-2 flex h-2 w-2 rounded-full bg-[#2ECC71]"></span>
                   Trusted by 1,000+ Customers Worldwide
                 </div>
@@ -280,33 +265,24 @@ export default function HomePage() {
 
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Link href="/signin">
-                    <Button className="group relative overflow-hidden rounded-lg bg-foreground px-6 py-6 text-primary shadow-lg transition-all duration-300 hover:shadow-xl hover:bg-foreground/90">
+                    <Button className="group relative overflow-hidden rounded-lg bg-foreground px-6 py-6 text-background shadow-lg transition-all duration-300 hover:shadow-xl hover:bg-foreground">
                       <div className="absolute inset-0 bg-background/5 opacity-0 transition-opacity group-hover:opacity-100"></div>
                       <div className="relative flex items-center justify-center gap-2">
                         <svg
                           className="h-5 w-5"
                           viewBox="0 0 24 24"
-                          fill="currentColor"
+                          fill="none"
                           xmlns="http://www.w3.org/2000/svg"
                         >
                           <path
-                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                            fill="#4285F4"
-                          />
-                          <path
-                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                            fill="#34A853"
-                          />
-                          <path
-                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                            fill="#FBBC05"
-                          />
-                          <path
-                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                            fill="#EA4335"
+                            d="M12 15.5H7.5C6.10444 15.5 5.40665 15.5 4.83886 15.6722C3.56045 16.06 2.56004 17.0605 2.17224 18.3389C2 18.9067 2 19.6044 2 21M19 21V15M16 18H22M14.5 7.5C14.5 9.98528 12.4853 12 10 12C7.51472 12 5.5 9.98528 5.5 7.5C5.5 5.01472 7.51472 3 10 3C12.4853 3 14.5 5.01472 14.5 7.5Z"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           />
                         </svg>
-                        <span className="font-medium">Sign In with Google</span>
+                        <span className="font-medium">Sign In</span>
                       </div>
                     </Button>
                   </Link>
@@ -340,35 +316,17 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="hidden md:block relative">
+              <div className="relative">
                 <div className="relative z-10 rounded-2xl bg-gradient-to-br from-background/80 to-primary/80 p-1 shadow-2xl backdrop-blur-sm">
                   <div className="overflow-hidden rounded-xl bg-gradient-to-br from-background to-primary">
                     <div className="relative aspect-[4/3] w-full">
                       <Image
-                        src="/hero1.jpg"
+                        src={sliderImages[slideIndex]}
                         alt="Shipping logistics visualization"
                         fill
-                        className="object-cover"
+                        className="object-cover transition-opacity duration-500"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent"></div>
-
-                      {/* Floating elements */}
-                      <div className="absolute bottom-4 left-4 right-4">
-                        <div className="flex items-center justify-between rounded-lg bg-background/10 p-3 backdrop-blur-md">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary">
-                              <Package2 className="h-5 w-5 text-foreground" />
-                            </div>
-                            <div>
-                              <div className="text-xs text-foreground/70">Tracking Number</div>
-                              <div className="text-sm font-medium text-foreground">ESS-12345-890</div>
-                            </div>
-                          </div>
-                          <div className="rounded-md bg-[#2ECC71]/20 px-2 py-1">
-                            <span className="text-xs font-medium text-[#2ECC71]">In Transit</span>
-                          </div>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -381,261 +339,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Stats Section */}
-        <section className="relative py-12 bg-cta-bg">
-          <div className="absolute inset-0 bg-gradient-to-b from-cta-bg to-primary/5"></div>
-          
-          {/* Decorative elements */}
-          <div className="absolute -left-20 top-1/3 h-40 w-40 rounded-full bg-primary/10 blur-2xl"></div>
-          <div className="absolute -right-20 bottom-1/3 h-40 w-40 rounded-full bg-primary/10 blur-2xl"></div>
-          
-          <div className="container relative mx-auto px-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              {stats.map((stat, index) => (
-                <div 
-                  key={index} 
-                  className="group relative flex flex-col items-center text-center transition-all duration-500 hover:scale-[1.02]"
-                >
-                  <div className="flex items-center justify-center w-14 h-14 mb-5 rounded-xl bg-primary/10 text-primary">
-                    <div className="text-primary">{stat.icon}</div>
-                  </div>
-                  <div className="text-4xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">
-                    <CountUp 
-                      end={stat.value} 
-                      duration={2.5}
-                      decimals={stat.value % 1 === 0 ? 0 : 1}
-                      suffix={stat.value === 24 ? "h" : ""}
-                    />
-                  </div>
-                  <div className="mt-2 text-sm text-foreground/60 group-hover:text-foreground transition-colors duration-300">
-                    {stat.label}
-                  </div>
-                  
-                  {/* Decorative element */}
-                  <div className="absolute -top-2 -left-2 h-12 w-12 rounded-full bg-primary/10 blur-3xl"></div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Features Section */}
-        <section id="features" className="py-24 relative overflow-hidden bg-cta-bg">
-          {/* Background elements */}
-          <div className="absolute inset-0 bg-gradient-to-b from-cta-bg to-primary/5"></div>
-          <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-5"></div>
-          
-          {/* Decorative elements */}
-          <div className="absolute -left-32 top-1/4 h-64 w-64 rounded-full bg-primary/10 blur-3xl"></div>
-          <div className="absolute -right-32 bottom-1/4 h-64 w-64 rounded-full bg-primary/10 blur-3xl"></div>
-          <div className="absolute left-1/2 top-1/3 h-40 w-40 rounded-full bg-primary/5 blur-2xl transform -translate-x-1/2"></div>
-          
-          <div className="container relative mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold mb-6 relative inline-block">
-                <span className="relative z-10">Why Choose Us?</span>
-                <span className="absolute -bottom-2 left-0 w-full h-1 bg-primary/30 rounded-full transform skew-x-12"></span>
-              </h2>
-              <p className="mt-6 text-foreground/60 max-w-2xl mx-auto text-lg">
-                We offer comprehensive shipping solutions tailored to your needs, with cutting-edge technology and
-                exceptional customer service.
-              </p>
-            </div>
-
-            {/* iPhone Mock with Tracking App */}
-            <div className="flex justify-center mb-16">
-              <div className="relative w-[280px] h-[570px] transform hover:scale-105 transition-all duration-700 hover:rotate-1">
-                {/* iPhone Frame */}
-                <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 rounded-[60px] shadow-xl overflow-hidden border-8 border-gray-800">
-                  {/* Notch */}
-                  <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-[120px] h-7 bg-gray-900 rounded-b-3xl z-10"></div>
-                  
-                  {/* Screen Content */}
-                  <div className="absolute inset-0 overflow-hidden rounded-[52px] bg-background">
-                    {/* Status Bar */}
-                    <div className="h-10 bg-primary/5 flex items-center justify-between px-6">
-                      <span className="text-xs font-medium text-foreground">9:41</span>
-                      <div className="flex items-center gap-1">
-                        <div className="w-4 h-4">
-                          <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path
-                              d="M12 20.9994C16.4183 20.9994 20 17.4177 20 12.9994C20 8.58114 16.4183 4.99945 12 4.99945C7.58172 4.99945 4 8.58114 4 12.9994C4 17.4177 7.58172 20.9994 12 20.9994Z"></path>
-                          </svg>
-                        </div>
-                        <div className="w-4 h-4">
-                          <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path
-                              d="M1.33333 12.8333C1.33333 7.31083 5.81083 2.83333 11.3333 2.83333C16.8558 2.83333 21.3333 7.31083 21.3333 12.8333C21.3333 18.3558 16.8558 22.8333 11.3333 22.8333H1.33333V12.8333Z"></path>
-                          </svg>
-                        </div>
-                        <div className="w-6 h-3 bg-foreground rounded-sm"></div>
-                      </div>
-                    </div>
-                    
-                    {/* App Header */}
-                    <div className="px-4 py-6 bg-primary">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Package2 className="h-5 w-5 text-white" />
-                          <span className="text-white font-semibold">Dynamic Tracking</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="white"
-                              strokeWidth="2"
-                            >
-                              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                            </svg>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    {/* Tracking Content */}
-                    <div className="px-4 py-4">
-                      <div className="rounded-xl bg-background shadow-lg border border-border/40 p-4 mb-4 hover:border-primary/40 transition-colors duration-300">
-                        <div className="flex justify-between items-center mb-3">
-                          <span className="text-xs font-medium text-foreground/70">Tracking Number</span>
-                          <span className="text-xs font-medium text-primary">ESS-12345-890</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs font-medium text-foreground/70">Status</span>
-                          <span className="text-xs font-medium text-[#2ECC71]">In Transit</span>
-                        </div>
-                        <div className="mt-4">
-                          <div className="relative">
-                            <div className="absolute top-1.5 left-2 w-[calc(100%-16px)] h-1 bg-gray-200 rounded-full"></div>
-                            <div className="absolute top-1.5 left-2 w-3/4 h-1 bg-primary rounded-full animate-pulse"></div>
-                            <div className="flex justify-between relative">
-                              <div className="flex flex-col items-center">
-                                <div className="w-4 h-4 rounded-full bg-primary"></div>
-                                <span className="text-[10px] mt-1 text-foreground/70">Shipped</span>
-                              </div>
-                              <div className="flex flex-col items-center">
-                                <div className="w-4 h-4 rounded-full bg-primary"></div>
-                                <span className="text-[10px] mt-1 text-foreground/70">In Transit</span>
-                              </div>
-                              <div className="flex flex-col items-center">
-                                <div className="w-4 h-4 rounded-full bg-gray-200"></div>
-                                <span className="text-[10px] mt-1 text-foreground/70">Delivered</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="rounded-xl bg-background shadow-lg border border-border/40 p-4 hover:border-primary/40 transition-colors duration-300">
-                        <h4 className="text-sm font-semibold mb-3">Shipment Details</h4>
-                        <div className="space-y-2">
-                          <div className="flex justify-between">
-                            <span className="text-xs text-foreground/70">Origin</span>
-                            <span className="text-xs font-medium">New York, NY</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-xs text-foreground/70">Destination</span>
-                            <span className="text-xs font-medium">Accra, Ghana</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-xs text-foreground/70">Estimated Delivery</span>
-                            <span className="text-xs font-medium">Mar 31, 2025</span>
-                          </div>
-                        </div>
-                        
-                        <div className="mt-4 pt-4 border-t border-border/40">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                              <MapPin className="h-4 w-4 text-primary" />
-                            </div>
-                            <div>
-                              <span className="text-xs font-medium block">Current Location</span>
-                              <span className="text-[10px] text-foreground/70">Chicago, IL - Local Facility</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Floating Elements */}
-                <div className="absolute -right-10 -top-5 h-16 w-16 rounded-full bg-primary/20 blur-xl animate-pulse"></div>
-                <div className="absolute -left-5 bottom-20 h-12 w-12 rounded-full bg-primary/20 blur-lg animate-pulse" style={{ animationDelay: '1s' }}></div>
-                
-                {/* Reflection Effect */}
-                <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent rounded-t-[52px] opacity-30 pointer-events-none"></div>
-                
-                {/* Bottom Button */}
-                <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 w-1/3 h-1 bg-gray-700 rounded-full"></div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-              {features.map((feature, index) => (
-                <div
-                  key={index}
-                  className="group relative overflow-hidden rounded-3xl transition-all duration-500 hover:shadow-xl hover:-translate-y-2"
-                >
-                  {/* Card background with gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/5 opacity-80 group-hover:opacity-100 transition-opacity duration-500"></div>
-                  
-                  {/* Animated border effect */}
-                  <div className="absolute inset-0 rounded-3xl border border-border/40 group-hover:border-primary/30 transition-colors duration-500"></div>
-                  <div className="absolute inset-[1px] rounded-[23px] bg-background/80 backdrop-blur-sm"></div>
-                  
-                  {/* Content container */}
-                  <div className="relative h-full p-8 flex flex-col">
-                    {/* Feature icon with 3D effect */}
-                    <div className="relative mb-8">
-                      <div className="absolute -inset-2 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                      <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 shadow-lg transform group-hover:scale-105 transition-transform duration-500">
-                        <div className="text-primary transform group-hover:scale-110 transition-transform duration-500">{feature.icon}</div>
-                      </div>
-                    </div>
-                    
-                    {/* Feature content with improved typography */}
-                    <div className="space-y-4">
-                      <h3 className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">{feature.title}</h3>
-                      <p className="text-foreground/70 leading-relaxed">{feature.description}</p>
-                    </div>
-                    
-                    {/* Feature highlight with animation */}
-                    <div className="mt-auto pt-6">
-                      <div className="flex items-center gap-2 text-sm text-primary">
-                        <Shield className="h-4 w-4 transform group-hover:scale-110 transition-transform duration-300" />
-                        <span className="relative">
-                          Guaranteed excellence
-                          <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary rounded-full group-hover:w-full transition-all duration-500"></span>
-                        </span>
-                      </div>
-                    </div>
-                    
-                    {/* Decorative corner accent */}
-                    <div className="absolute top-0 right-0 w-20 h-20 overflow-hidden">
-                      <div className="absolute top-0 right-0 w-8 h-8 bg-primary/10 transform rotate-45 translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/20 transition-colors duration-500"></div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-16 text-center">
-              <Link href="/features">
-                <Button className="relative overflow-hidden bg-primary/10 text-primary hover:bg-primary/20 backdrop-blur-sm border border-primary/20 px-6 py-2.5 rounded-xl group">
-                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-primary/0 via-primary/10 to-primary/0 transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></span>
-                  <span className="relative flex items-center">
-                    View All Features
-                    <ArrowRight className="ml-2 h-4 w-4 transform group-hover:translate-x-1 transition-transform duration-300" />
-                  </span>
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
 
         {/* Testimonials Section */}
         <section id="testimonials" className="py-24 relative overflow-hidden">
@@ -964,7 +667,7 @@ export default function HomePage() {
                   </p>
 
                   <div className="flex flex-col sm:flex-row justify-center gap-4">
-                    <Link href="/get-started">
+                    <Link href="/signin">
                       <Button className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 text-lg rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300">
                         <div className="relative flex items-center justify-center gap-2">
                           Get Started
@@ -984,48 +687,29 @@ export default function HomePage() {
                     </Link>
                   </div>
                 </div>
-
-                <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2ECC71]/20">
-                      <CheckCircle2 className="h-5 w-5 text-[#2ECC71]" />
-                    </div>
-                    <span className="text-foreground/80">No hidden fees</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2ECC71]/20">
-                      <CheckCircle2 className="h-5 w-5 text-[#2ECC71]" />
-                    </div>
-                    <span className="text-foreground/80">Cancel anytime</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2ECC71]/20">
-                      <CheckCircle2 className="h-5 w-5 text-[#2ECC71]" />
-                    </div>
-                    <span className="text-foreground/80">24/7 support</span>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="relative bg-background border-t border-border/30 pt-16 pb-10 overflow-hidden">
+        {/* Footer */}
+      <footer className="relative bg-background border-t border-border/10 pt-20 pb-10 overflow-hidden">
         {/* Background Elements */}
-        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-5 pointer-events-none"></div>
-        <div className="absolute -left-32 bottom-0 h-64 w-64 rounded-full bg-primary/5 blur-3xl"></div>
-        <div className="absolute -right-32 bottom-20 h-64 w-64 rounded-full bg-primary/5 blur-3xl"></div>
+        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-[0.03] pointer-events-none"></div>
+        
+        {/* Modern gradient blur effects */}
+        <div className="absolute left-1/4 top-0 h-[250px] w-[250px] rounded-full bg-primary/10 blur-[100px] opacity-60"></div>
+        <div className="absolute right-1/4 bottom-0 h-[250px] w-[250px] rounded-full bg-primary/10 blur-[100px] opacity-60"></div>
         
         <div className="container mx-auto px-4 relative">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-16">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-8">
             {/* Brand Column */}
-            <div className="md:col-span-6 space-y-6 p-4 rounded-lg hover:bg-primary/5 transition-all duration-300">
-              <Link href="/" className="inline-flex items-center gap-2 group">
+            <div className="md:col-span-5 space-y-6">
+              <Link href="/" className="inline-flex items-center gap-3 group">
                 <div className="relative">
-                  <div className="absolute inset-0 bg-primary/20 rounded-full blur-lg group-hover:bg-primary/30 transition-all duration-300"></div>
-                  <div className="relative bg-background/80 backdrop-blur-sm border border-primary/20 rounded-full p-2">
+                  <div className="absolute -inset-1 bg-primary/20 rounded-full blur-md opacity-70 group-hover:opacity-100 transition-all duration-300"></div>
+                  <div className="relative bg-background border border-primary/20 rounded-full p-2">
                     <Package2 className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" />
                   </div>
                 </div>
@@ -1034,116 +718,104 @@ export default function HomePage() {
                 </div>
               </Link>
               
-              <p className="text-foreground/60 text-sm leading-relaxed">
+              <p className="text-foreground/60 leading-relaxed max-w-md">
                 Delivering Excellence Worldwide. Fast, reliable shipping solutions for businesses and individuals with real-time tracking and exceptional service.
               </p>
               
-              <div className="flex gap-4">
+              <div className="flex gap-4 mt-6">
                 <Link
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background border border-border/40 text-foreground/70 hover:text-primary hover:border-primary/40 hover:shadow-md transition-all duration-300"
+                  href="https://www.facebook.com/share/15MjELPYGt/"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border/40 hover:border-primary/30 text-foreground/60 hover:text-primary hover:shadow-md hover:shadow-primary/5 transition-all duration-300"
                   aria-label="Facebook"
                 >
-                  <Facebook className="h-5 w-5" />
+                  <Facebook className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background border border-border/40 text-foreground/70 hover:text-primary hover:border-primary/40 hover:shadow-md transition-all duration-300"
-                  aria-label="Twitter"
+                  href="https://www.tiktok.com/@dynamic.shipping?_r=1&_d=e2idhab3g2d1j3&sec_uid=MS4wLjABAAAAO8Eot5PUYyPFJDFHSoSzXVal6CQzs99rF3su6bJZhNnqFbUmNeNCOfce4Iyam-FL&share_author_id=7460540350802412550&sharer_language=en&source=h5_m&u_code=eia0m4265df4eb&timestamp=1746282234&user_id=7460540350802412550&sec_user_id=MS4wLjABAAAAO8Eot5PUYyPFJDFHSoSzXVal6CQzs99rF3su6bJZhNnqFbUmNeNCOfce4Iyam-FL&utm_source=whatsapp&utm_campaign=client_share&utm_medium=android&share_iid=7499155098213697286&share_link_id=f3771b9e-a142-4653-91c5-84d4336f6844&share_app_id=1233&ugbiz_name=ACCOUNT&ug_btm=b8727%2Cb0229&social_share_type=5&enable_checksum=1"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border/40 hover:border-primary/30 text-foreground/60 hover:text-primary hover:shadow-md hover:shadow-primary/5 transition-all duration-300"
+                  aria-label="TikTok"
                 >
-                  <Twitter className="h-5 w-5" />
+                  <TikTok className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background border border-border/40 text-foreground/70 hover:text-primary hover:border-primary/40 hover:shadow-md transition-all duration-300"
+                  href="https://www.instagram.com/dynamicshippingandlogistics.gh?igsh=aThzYXc3M3JiaHA0"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border/40 hover:border-primary/30 text-foreground/60 hover:text-primary hover:shadow-md hover:shadow-primary/5 transition-all duration-300"
                   aria-label="Instagram"
                 >
-                  <Instagram className="h-5 w-5" />
+                  <Instagram className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="#"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background border border-border/40 text-foreground/70 hover:text-primary hover:border-primary/40 hover:shadow-md transition-all duration-300"
+                  href="https://www.linkedin.com/in/dynamic-shipping-a86022364?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-background/80 border border-border/40 hover:border-primary/30 text-foreground/60 hover:text-primary hover:shadow-md hover:shadow-primary/5 transition-all duration-300"
                   aria-label="LinkedIn"
                 >
-                  <Linkedin className="h-5 w-5" />
+                  <Linkedin className="h-4 w-4" />
                 </Link>
               </div>
             </div>
             
-            {/* Quick Links */}
-            <div className="md:col-span-2 p-4 rounded-lg hover:bg-primary/5 transition-all duration-300 md:border-none border-t border-border/20 pt-8 md:pt-4">
-              <h3 className="text-foreground font-semibold mb-4 text-sm tracking-wider uppercase relative inline-block">
-                Company
-                <span className="absolute -bottom-1 left-0 w-8 h-0.5 bg-primary/70 rounded-full"></span>
-              </h3>
-              <ul className="space-y-3">
-                <li>
-                  <Link href="/about" className="text-foreground/60 hover:text-primary text-sm transition-colors duration-200 inline-flex items-center gap-1 group">
-                    <span>About Us</span>
-                    <ArrowRight className="h-3 w-0 group-hover:w-3 transition-all duration-300 overflow-hidden opacity-0 group-hover:opacity-100" />
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            
-            {/* Support */}
-            <div className="md:col-span-2 p-4 rounded-lg hover:bg-primary/5 transition-all duration-300 md:border-none border-t border-border/20 pt-8 md:pt-4">
-              <h3 className="text-foreground font-semibold mb-4 text-sm tracking-wider uppercase relative inline-block">
-                Support
-                <span className="absolute -bottom-1 left-0 w-8 h-0.5 bg-primary/70 rounded-full"></span>
-              </h3>
-              <ul className="space-y-3">
-                <li>
-                  <Link href="/contact" className="text-foreground/60 hover:text-primary text-sm transition-colors duration-200 inline-flex items-center gap-1 group">
-                    <span>Contact Us</span>
-                    <ArrowRight className="h-3 w-0 group-hover:w-3 transition-all duration-300 overflow-hidden opacity-0 group-hover:opacity-100" />
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/faq" className="text-foreground/60 hover:text-primary text-sm transition-colors duration-200 inline-flex items-center gap-1 group">
-                    <span>FAQs</span>
-                    <ArrowRight className="h-3 w-0 group-hover:w-3 transition-all duration-300 overflow-hidden opacity-0 group-hover:opacity-100" />
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            
-            {/* Newsletter */}
-            <div className="md:col-span-2 p-4 rounded-lg hover:bg-primary/5 transition-all duration-300 md:border-none border-t border-border/20 pt-8 md:pt-4">
-              <h3 className="text-foreground font-semibold mb-4 text-sm tracking-wider uppercase relative inline-block">
-                Stay Updated
-                <span className="absolute -bottom-1 left-0 w-8 h-0.5 bg-primary/70 rounded-full"></span>
-              </h3>
-              <p className="text-foreground/60 text-sm mb-4">Subscribe to our newsletter for the latest updates and offers.</p>
-              <div className="relative">
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="w-full px-4 py-2.5 rounded-lg bg-background border border-border/40 focus:border-primary/50 focus:ring-1 focus:ring-primary/30 text-foreground/80 text-sm transition-all duration-200"
-                />
-                <button className="absolute right-1.5 top-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-md px-3 py-1 text-xs font-medium transition-colors duration-200">
-                  Subscribe
-                </button>
+            {/* Links Sections */}
+            <div className="md:col-span-7">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
+                {/* Company Links */}
+                <div>
+                  <h3 className="text-foreground font-medium mb-5 text-sm uppercase tracking-wider">
+                    Company
+                  </h3>
+                  <ul className="space-y-3">
+                    <li>
+                      <Link href="/about" className="text-foreground/60 hover:text-primary text-sm transition-colors duration-200 inline-flex items-center gap-1.5 group">
+                        <span>About Us</span>
+                        <ArrowRight className="h-3 w-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+                
+                {/* Support */}
+                <div>
+                  <h3 className="text-foreground font-medium mb-5 text-sm uppercase tracking-wider">
+                    Support
+                  </h3>
+                  <ul className="space-y-3">
+                    <li>
+                      <Link href="/contact" className="text-foreground/60 hover:text-primary text-sm transition-colors duration-200 inline-flex items-center gap-1.5 group">
+                        <span>Contact Us</span>
+                        <ArrowRight className="h-3 w-3 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+                
+                {/* Newsletter */}
+                <div>
+                  <h3 className="text-foreground font-medium mb-5 text-sm uppercase tracking-wider">
+                    Stay Updated
+                  </h3>
+                  <p className="text-foreground/60 text-sm mb-4">Subscribe for the latest updates and offers.</p>
+                  <div className="relative">
+                    <input
+                      type="email"
+                      placeholder="Enter your email"
+                      className="w-full px-4 py-2.5 rounded-lg bg-background/50 backdrop-blur-sm border border-border/40 focus:border-primary/50 focus:ring-1 focus:ring-primary/30 text-foreground/80 text-sm transition-all duration-200"
+                    />
+                    <button className="absolute right-1.5 top-1.5 bg-primary text-primary-foreground rounded-md px-3 py-1 text-xs font-medium transition-colors duration-200 hover:bg-primary/90">
+                      Subscribe
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
           
           {/* Bottom Section */}
-          <div className="mt-16 pt-8 border-t border-border/20 flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="text-foreground/50 text-xs text-center md:text-left">
-              &copy; {new Date().getFullYear()} Dynamic Shipping and Logistics. All rights reserved. | Developed by <a href="https://wa.me/233542855399" className="text-foreground/50 hover:text-primary text-xs transition-colors duration-200 hover:underline">Ecstasy Geospatial Services</a>
+          <div className="mt-16 pt-6 border-t border-border/10 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="text-foreground/40 text-sm">
+              &copy; {new Date().getFullYear()} Dynamic Shipping and Logistics. All rights reserved.
             </div>
             
-            <div className="flex gap-8">
-              <Link href="/privacy" className="text-foreground/50 hover:text-primary text-xs transition-colors duration-200 hover:underline">
-                Privacy Policy
-              </Link>
-              <Link href="/terms" className="text-foreground/50 hover:text-primary text-xs transition-colors duration-200 hover:underline">
-                Terms of Service
-              </Link>
-              <Link href="/cookies" className="text-foreground/50 hover:text-primary text-xs transition-colors duration-200 hover:underline">
-                Cookies
-              </Link>
+            <div className="text-foreground/40 text-sm">
+              Developed by <a href="https://wa.me/233542855399" className="text-foreground/40 hover:text-primary transition-colors duration-200 font-bold">Ecstasy Geospatial Services</a>
             </div>
           </div>
         </div>

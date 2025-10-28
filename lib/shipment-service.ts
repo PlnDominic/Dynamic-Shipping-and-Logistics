@@ -4,38 +4,100 @@ import supabase from './supabase';
 export type ShipmentStats = {
   activeShipments: number;
   deliveredShipments: number;
-  totalSpent: number;
 };
+
+// Helper function to refresh the auth token when needed
+async function refreshAuthToken(): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error) {
+      console.error('Error refreshing auth token:', error);
+      return false;
+    }
+    return !!data.session;
+  } catch (error) {
+    console.error('Exception refreshing auth token:', error);
+    return false;
+  }
+}
 
 /**
  * Get shipment statistics for the current user
  * @param userId The ID of the current user
- * @returns Statistics about active shipments, delivered shipments, and total spent
+ * @returns Statistics about active shipments and delivered shipments
  */
 export async function getShipmentStats(userId: string): Promise<ShipmentStats> {
   try {
-    // Use the stored function we created in the database
+    console.log('Getting shipment stats for user:', userId);
+    
+    // Try to get the current session first
+    const { data: { session } } = await supabase.auth.getSession();
+    
+    if (!session) {
+      console.log('No active session found, attempting to refresh');
+      const { data } = await supabase.auth.refreshSession();
+      
+      if (!data.session) {
+        console.log('Failed to refresh session, falling back to manual stats');
+        return getShipmentStatsManual(userId);
+      }
+    }
+    
+    // With a confirmed session, try the RPC call
+    console.log('Session confirmed, making RPC call');
     const { data, error } = await supabase
       .rpc('get_shipment_stats', { user_uuid: userId });
 
     if (error) {
       console.error('Error fetching shipment stats:', error);
-      throw error;
+      
+      // If it's an authentication error, try one refresh
+      if (error.message && error.message.includes('Authentication')) {
+        console.log('Authentication error, attempting final refresh');
+        
+        const { data: refreshData } = await supabase.auth.refreshSession();
+        
+        if (refreshData.session) {
+          // One more attempt with fresh session
+          console.log('Final session refresh successful, retrying RPC');
+          const { data: retryData, error: retryError } = await supabase
+            .rpc('get_shipment_stats', { user_uuid: userId });
+            
+          if (retryError) {
+            console.error('Error after final refresh:', retryError);
+            return getShipmentStatsManual(userId);
+          }
+          
+          if (!retryData || retryData.length === 0) {
+            return {
+              activeShipments: 0,
+              deliveredShipments: 0
+            };
+          }
+          
+          return {
+            activeShipments: retryData[0].active_shipments,
+            deliveredShipments: retryData[0].delivered_shipments
+          };
+        }
+      }
+      
+      // Fall back to manual calculation
+      console.log('Falling back to manual shipment stats calculation');
+      return getShipmentStatsManual(userId);
     }
 
     // If no data or data is empty array, return default values
     if (!data || data.length === 0) {
       return {
         activeShipments: 0,
-        deliveredShipments: 0,
-        totalSpent: 0
+        deliveredShipments: 0
       };
     }
 
     return {
       activeShipments: data[0].active_shipments,
-      deliveredShipments: data[0].delivered_shipments,
-      totalSpent: data[0].total_spent
+      deliveredShipments: data[0].delivered_shipments
     };
   } catch (error) {
     console.error('Exception fetching shipment stats:', error);
@@ -43,8 +105,7 @@ export async function getShipmentStats(userId: string): Promise<ShipmentStats> {
     // Return default values on error
     return {
       activeShipments: 0,
-      deliveredShipments: 0,
-      totalSpent: 0
+      deliveredShipments: 0
     };
   }
 }
@@ -69,38 +130,32 @@ export async function getShipmentStatsManual(userId: string): Promise<ShipmentSt
     // Get delivered shipments in last 30 days
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    
+    // Ensure we're using the current date, not a future date
+    const currentDate = new Date();
+    
+    console.log('Date range for delivered shipments query:', {
+      thirtyDaysAgo: thirtyDaysAgo.toISOString(),
+      currentDate: currentDate.toISOString()
+    });
 
+    // Use lte (less than or equal) with current date to ensure we don't query future dates
     const { data: deliveredData, error: deliveredError } = await supabase
       .from('shipments')
       .select('id', { count: 'exact' })
       .eq('user_id', userId)
       .eq('status', 'Delivered')
-      .gte('actual_delivery', thirtyDaysAgo.toISOString());
+      .gte('actual_delivery', thirtyDaysAgo.toISOString())
+      .lte('actual_delivery', currentDate.toISOString());
 
     if (deliveredError) {
       console.error('Error fetching delivered shipments:', deliveredError);
       throw deliveredError;
     }
 
-    // Get total spent in last 30 days
-    const { data: spentData, error: spentError } = await supabase
-      .from('shipments')
-      .select('cost')
-      .eq('user_id', userId)
-      .gte('created_at', thirtyDaysAgo.toISOString());
-
-    if (spentError) {
-      console.error('Error fetching cost data:', spentError);
-      throw spentError;
-    }
-
-    // Calculate total spent
-    const totalSpent = spentData.reduce((sum, shipment) => sum + (shipment.cost || 0), 0);
-
     return {
       activeShipments: activeData.length,
-      deliveredShipments: deliveredData.length,
-      totalSpent
+      deliveredShipments: deliveredData.length
     };
   } catch (error) {
     console.error('Exception in manual shipment stats calculation:', error);
@@ -108,8 +163,7 @@ export async function getShipmentStatsManual(userId: string): Promise<ShipmentSt
     // Return default values on error
     return {
       activeShipments: 0,
-      deliveredShipments: 0,
-      totalSpent: 0
+      deliveredShipments: 0
     };
   }
 }
