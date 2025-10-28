@@ -476,8 +476,29 @@ export default function CustomersPage() {
       console.log(`Processed ${profileCustomers.length} customers from profiles`)
       
       // Merge the two customer sources
-      // Prioritize profile data over shipment data for duplicate customers
+      // Prioritize profile data but fill in phone numbers from shipments if missing
       let allCustomers = [...profileCustomers]
+      
+      // For each profile customer, check if we have phone data from shipments
+      allCustomers = allCustomers.map(profileCustomer => {
+        // Try to find matching shipment by user_id first
+        if (profileCustomer.id && shipmentData) {
+          const matchingShipment = shipmentData.find(s => s.user_id === profileCustomer.id && s.sender_phone);
+          if (matchingShipment && matchingShipment.sender_phone) {
+            profileCustomer.phone = matchingShipment.sender_phone;
+          }
+        }
+        
+        // If still no phone, try matching by name
+        if ((!profileCustomer.phone || profileCustomer.phone === 'N/A') && shipmentCustomers.has(profileCustomer.name)) {
+          const shipmentCustomer = shipmentCustomers.get(profileCustomer.name);
+          if (shipmentCustomer.phone && shipmentCustomer.phone !== 'Not Available') {
+            profileCustomer.phone = shipmentCustomer.phone;
+          }
+        }
+        
+        return profileCustomer;
+      });
       
       // Add shipment customers that don't exist in profiles
       for (const [name, customer] of shipmentCustomers.entries()) {
