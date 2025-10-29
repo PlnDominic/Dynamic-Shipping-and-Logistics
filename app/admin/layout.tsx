@@ -130,7 +130,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       href: "/admin/notifications",
       icon: Bell,
       active: pathname === "/admin/notifications",
-      badge: 3, // Example notification count
     },
     {
       name: "Update Tracking",
