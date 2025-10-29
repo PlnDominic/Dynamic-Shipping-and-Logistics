@@ -480,11 +480,13 @@ export default function CustomersPage() {
       let allCustomers = [...profileCustomers]
       
       // For each profile customer, check if we have phone data from shipments
+      console.log('Merging phone data from shipments into profiles...');
       allCustomers = allCustomers.map(profileCustomer => {
         // Try to find matching shipment by user_id first
         if (profileCustomer.id && shipmentData) {
           const matchingShipment = shipmentData.find(s => s.user_id === profileCustomer.id && s.sender_phone);
           if (matchingShipment && matchingShipment.sender_phone) {
+            console.log(`  ✓ ${profileCustomer.name}: Matched by user_id, phone = ${matchingShipment.sender_phone}`);
             profileCustomer.phone = matchingShipment.sender_phone;
           }
         }
@@ -493,22 +495,32 @@ export default function CustomersPage() {
         if ((!profileCustomer.phone || profileCustomer.phone === 'N/A') && shipmentCustomers.has(profileCustomer.name)) {
           const shipmentCustomer = shipmentCustomers.get(profileCustomer.name);
           if (shipmentCustomer.phone && shipmentCustomer.phone !== 'Not Available') {
+            console.log(`  ✓ ${profileCustomer.name}: Matched by name, phone = ${shipmentCustomer.phone}`);
             profileCustomer.phone = shipmentCustomer.phone;
           }
+        }
+        
+        if (!profileCustomer.phone || profileCustomer.phone === 'N/A') {
+          console.log(`  ❌ ${profileCustomer.name}: No phone found`);
         }
         
         return profileCustomer;
       });
       
       // Add shipment customers that don't exist in profiles
+      console.log('Adding shipment-only customers (no profiles)...');
       for (const [name, customer] of shipmentCustomers.entries()) {
         // Only add if a profile with the same name doesn't exist
         if (!profileCustomers.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+          console.log(`  ✓ Adding ${name} (phone: ${customer.phone})`);
           allCustomers.push(customer)
+        } else {
+          console.log(`  ⊗ Skipping ${name} (already in profiles)`);
         }
       }
       
-      console.log(`Combined total: ${allCustomers.length} customers`)
+      console.log(`\n✓ Combined total: ${allCustomers.length} customers`);
+      console.log('Customers with phones:', allCustomers.filter(c => c.phone && c.phone !== 'N/A' && c.phone !== 'Not Available').length);
       
       // Cast the entire array to the Customer[] type to satisfy TypeScript
       setData(allCustomers as Customer[])
